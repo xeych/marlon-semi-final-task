@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Javascript Web Output #2</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .input-group { margin-bottom: 10px; display: flex; align-items: center; }
+        .input-group label { width: 100px; }
+        .buttons-row { margin: 15px 0; }
+        
+        fieldset { border: 1px solid #ccc; padding: 10px; margin-top: 20px; }
+        legend { font-weight: bold; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        table, th, td { border: 1px solid #888; }
+        th, td { padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+
+        .actions { display: flex; gap: 5px; }
+        .bottom-controls { margin-top: 15px; display: flex; gap: 10px; align-items: center; }
+    </style>
+</head>
+<body>
+
+    <h1>Javascript Web Output #2</h1>
+
+    <div class="input-group">
+        <label>First Name:</label> <input type="text" id="fname">
+    </div>
+    <div class="input-group">
+        <label>Middle Name:</label> <input type="text" id="mname">
+    </div>
+    <div class="input-group">
+        <label>Last Name:</label> <input type="text" id="lname">
+    </div>
+    <div class="input-group">
+        <label>Age:</label> <input type="number" id="age">
+    </div>
+
+    <div class="buttons-row">
+        <button onclick="addRecord()">Insert</button>
+        <button onclick="clearInputs()">Clear</button>
+    </div>
+
+    <fieldset>
+        <legend>Records</legend>
+        <table id="recordTable">
+            <thead>
+                <tr>
+                    <th>First Name</th>
+                    <th>Middle Name</th>
+                    <th>Last Name</th>
+                    <th>Age</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                </tbody>
+        </table>
+    </fieldset>
+
+    <div class="bottom-controls">
+        <button onclick="clearAllRecords()">Clear Records</button>
+        <label>Sort by:</label>
+        <select id="sortField">
+            <option value="">Please select</option>
+            <option value="fname">First Name</option>
+            <option value="lname">Last Name</option>
+            <option value="age">Age</option>
+        </select>
+        <select id="sortOrder">
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+        </select>
+        <button onclick="saveToLocalStorage()">Save to Local Storage</button>
+    </div>
+
+    <script>
+        let records = JSON.parse(localStorage.getItem('webOutputRecords')) || [];
+        let editIndex = -1;
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            records.forEach((rec, index) => {
+                const row = `<tr>
+                    <td>${rec.fname}</td>
+                    <td>${rec.mname}</td>
+                    <td>${rec.lname}</td>
+                    <td>${rec.age}</td>
+                    <td class="actions">
+                        <button onclick="deleteRecord(${index})">Delete</button>
+                        <button onclick="editRecord(${index})">Edit</button>
+                    </td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function addRecord() {
+            const fname = document.getElementById('fname').value;
+            const mname = document.getElementById('mname').value;
+            const lname = document.getElementById('lname').value;
+            const age = document.getElementById('age').value;
+
+            if(!fname || !lname) return alert("Please fill in the names");
+
+            const newRecord = { fname, mname, lname, age };
+
+            if (editIndex === -1) {
+                records.push(newRecord);
+            } else {
+                records[editIndex] = newRecord;
+                editIndex = -1;
+                document.querySelector('button[onclick="addRecord()"]').innerText = "Insert";
+            }
+
+            clearInputs();
+            renderTable();
+        }
+
+        function deleteRecord(index) {
+            records.splice(index, 1);
+            renderTable();
+        }
+
+        function editRecord(index) {
+            const rec = records[index];
+            document.getElementById('fname').value = rec.fname;
+            document.getElementById('mname').value = rec.mname;
+            document.getElementById('lname').value = rec.lname;
+            document.getElementById('age').value = rec.age;
+            
+            editIndex = index;
+            document.querySelector('button[onclick="addRecord()"]').innerText = "Update";
+        }
+
+        function clearInputs() {
+            document.getElementById('fname').value = '';
+            document.getElementById('mname').value = '';
+            document.getElementById('lname').value = '';
+            document.getElementById('age').value = '';
+            editIndex = -1;
+            document.querySelector('button[onclick="addRecord()"]').innerText = "Insert";
+        }
+
+        function clearAllRecords() {
+            records = [];
+            renderTable();
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem('webOutputRecords', JSON.stringify(records));
+            alert("Data saved successfully!");
+        }
+
+        // Initial Load
+        renderTable();
+    </script>
+</body>
+</html>
